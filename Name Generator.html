@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolbox - Name Generator & More</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'%3E%3C/rect%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-size='60' font-family='sans-serif' fill='white'%3ETB%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Exo 2', sans-serif;
+            overflow-y: auto;
+            background: #111827;
+        }
+
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #1f2937, #374151, #4b5563, #1e40af);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .nav-button {
+            transition: all 0.3s ease;
+            color: #9ca3af; /* Gray */
+            border-bottom: 2px solid transparent;
+        }
+        .nav-button:hover {
+            color: #d1d5db; /* Lighter Gray */
+        }
+        .nav-button.active {
+            color: #60a5fa; /* Blue */
+            border-bottom-color: #60a5fa;
+        }
+        
+        .generate-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .generate-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.8);
+        }
+
+        .result-item { /* Renamed from name-item for generic use */
+            transition: all 0.3s ease;
+            cursor: pointer;
+            opacity: 0;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+        .result-item:hover {
+            transform: translateY(-2px) scale(1.02);
+            background-color: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .copied-feedback {
+            background-color: rgba(16, 185, 129, 0.4) !important;
+            border-color: rgba(16, 185, 129, 0.7) !important;
+            transform: scale(1.01);
+            color: #d1fae5;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Title Animations --- */
+        .animated-title-blue {
+            animation: pulse-blue 3s ease-in-out infinite;
+        }
+        @keyframes pulse-blue {
+            0%, 100% { text-shadow: 0 0 5px rgba(96, 165, 250, 0.2), 0 0 10px rgba(96, 165, 250, 0.1); }
+            50% { text-shadow: 0 0 20px rgba(96, 165, 250, 0.7), 0 0 30px rgba(96, 165, 250, 0.4); }
+        }
+        
+        .animated-title-green {
+            animation: pulse-green 3s ease-in-out infinite;
+        }
+        @keyframes pulse-green {
+            0%, 100% { text-shadow: 0 0 5px rgba(52, 211, 153, 0.2), 0 0 10px rgba(52, 211, 153, 0.1); }
+            50% { text-shadow: 0 0 20px rgba(52, 211, 153, 0.7), 0 0 30px rgba(52, 211, 153, 0.4); }
+        }
+
+        .animated-title-yellow {
+            animation: pulse-yellow 3s ease-in-out infinite;
+        }
+        @keyframes pulse-yellow {
+            0%, 100% { text-shadow: 0 0 5px rgba(250, 204, 21, 0.2), 0 0 10px rgba(250, 204, 21, 0.1); }
+            50% { text-shadow: 0 0 20px rgba(250, 204, 21, 0.7), 0 0 30px rgba(250, 204, 21, 0.4); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen py-10">
+    <div class="gradient-bg"></div>
+    
+    <div class="w-full max-w-4xl mx-auto p-6 md:p-8 bg-gray-800 bg-opacity-70 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-700 text-center">
+        
+        <!-- Navigation Bar -->
+        <nav class="flex justify-center space-x-4 md:space-x-8 border-b border-gray-700 mb-8">
+            <button class="nav-button py-4 px-2 md:px-4 text-lg font-bold" data-section="name-generator-section">Name Generator</button>
+            <button class="nav-button py-4 px-2 md:px-4 text-lg font-bold" data-section="name-decorator-section">Name Decorator</button>
+            <button class="nav-button py-4 px-2 md:px-4 text-lg font-bold" data-section="pubg-names-section">PUBG Names</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main>
+            <!-- Section 1: Name Generator -->
+            <div id="name-generator-section" class="content-section">
+                <h1 class="text-4xl md:text-5xl font-black tracking-wider text-blue-400 animated-title-blue">Advanced <span class="text-white">Name Generator</span></h1>
+                <p class="mt-3 text-lg text-gray-300">The Perfect Name for Every Occasion</p>
+                <p class="mt-4 text-sm text-gray-400 max-w-lg mx-auto">
+                   Generate unique names for characters, babies, or authors. Click a name to copy it.
+                </p>
+                <div id="name-display" class="my-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center"></div>
+                <button id="generate-btn" class="generate-button bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-full text-xl uppercase tracking-wider">
+                    Generate New Names
+                </button>
+            </div>
+
+            <!-- Section 2: Name Decorator -->
+            <div id="name-decorator-section" class="content-section hidden">
+                <h1 class="text-4xl md:text-5xl font-black tracking-wider text-green-400 animated-title-green">Name <span class="text-white">Decorator</span></h1>
+                <p class="mt-3 text-lg text-gray-300">Style your name with cool symbols and fonts.</p>
+                <input type="text" id="decorator-input" placeholder="Type your name here..." class="w-full max-w-lg mx-auto mt-8 p-3 bg-gray-900 bg-opacity-70 border border-gray-700 rounded-lg text-white text-center text-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+                <div id="decorator-results" class="my-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+                    <!-- Decorated names will appear here -->
+                </div>
+            </div>
+
+            <!-- Section 3: PUBG Names -->
+            <div id="pubg-names-section" class="content-section hidden">
+                 <h1 class="text-4xl md:text-5xl font-black tracking-wider text-yellow-400 animated-title-yellow">PUBG <span class="text-white">Names</span></h1>
+                 <p class="mt-3 text-lg text-gray-300">Find the most unique gaming names. Click a name to copy it.</p>
+                 <div id="pubg-name-display" class="my-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center"></div>
+                 <button id="generate-pubg-btn" class="generate-button bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-bold py-3 px-8 rounded-full text-xl uppercase tracking-wider">
+                     Generate New Names
+                 </button>
+            </div>
+        </main>
+        
+        <!-- Footer with Visitor Counter -->
+        <footer class="mt-8 pt-4 border-t border-gray-700 text-center">
+            <p class="text-sm text-gray-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block -mt-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.022 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                </svg>
+                <span id="visit-count" class="font-semibold">Loading...</span> Visitors
+            </p>
+            <p class="text-xs text-gray-600 mt-2">Developed by akroub</p>
+        </footer>
+
+    </div>
+    
+    <script type="module">
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Universal Utility ---
+        function copyToClipboard(text, element) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                const originalText = element.textContent;
+                element.textContent = 'Copied!';
+                element.classList.add('copied-feedback');
+                setTimeout(() => {
+                    element.textContent = originalText;
+                    element.classList.remove('copied-feedback');
+                }, 1500);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        // --- Section Switching Logic ---
+        const navButtons = document.querySelectorAll('.nav-button');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        function showSection(sectionId) {
+            contentSections.forEach(section => section.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            navButtons.forEach(button => {
+                button.classList.remove('active');
+                if (button.dataset.section === sectionId) button.classList.add('active');
+            });
+        }
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => showSection(button.dataset.section));
+        });
+
+        // --- Section 1: Name Generator Logic ---
+        const firstNames = ["Aria", "Leo", "Zane", "Nova", "Kai", "Luna", "Axel", "Ivy", "Jett", "Maeve", "Orion", "Willow", "Finn", "Aurora", "Jasper", "Hazel", "Silas", "Cora", "Ezra", "Isla"];
+        const lastNames = ["Blackwood", "Stone", "Everhart", "Silverwood", "Thorne", "Nightshade", "Storm", "Fable", "Crest", "Wilder", "Rivers", "Shadowend", "Starfall", "Ironhand", "Moon", "Vance"];
+        const nameDisplay = document.getElementById('name-display');
+        const generateBtn = document.getElementById('generate-btn');
+
+        function generateNameList() {
+            nameDisplay.innerHTML = ''; 
+            for (let i = 0; i < 20; i++) {
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                const name = `${firstName} ${lastName}`;
+                
+                const nameElement = document.createElement('div');
+                nameElement.textContent = name;
+                nameElement.className = 'result-item bg-gray-900 bg-opacity-50 p-4 rounded-lg text-gray-200 border border-gray-700';
+                nameElement.style.animationDelay = `${i * 0.05}s`;
+                nameElement.addEventListener('click', () => copyToClipboard(name, nameElement));
+                nameDisplay.appendChild(nameElement);
+            }
+        }
+        generateBtn.addEventListener('click', generateNameList);
+
+        // --- Section 2: Name Decorator Logic ---
+        const decoratorInput = document.getElementById('decorator-input');
+        const decoratorResults = document.getElementById('decorator-results');
+        const decoratorStyles = [
+            s => `꧁${s}꧂`, s => `༺${s}༻`, s => `♛${s}♛`, s => `『${s}』`,
+            s => `★${s}★`, s => `✧${s}✧`, s => `※${s}※`, s => `[${s}]`,
+            s => `▄︻デ${s}══━一`, s => `•|${s}|•`, s => `〆${s}〆`, s => `⫷${s}⫸`,
+            s => s.split('').join(' '), // S p a c e d
+            s => `⚡${s}⚡`, s => `乂${s}乂`, s => `Ⓥ${s}Ⓥ`
+        ];
+
+        function updateDecorations() {
+            const inputText = decoratorInput.value.trim();
+            decoratorResults.innerHTML = '';
+            if (!inputText) return;
+
+            decoratorStyles.forEach((style, i) => {
+                const decoratedName = style(inputText);
+                const resultElement = document.createElement('div');
+                resultElement.textContent = decoratedName;
+                resultElement.className = 'result-item bg-gray-900 bg-opacity-50 p-4 rounded-lg text-gray-200 border border-gray-700';
+                resultElement.style.animationDelay = `${i * 0.05}s`;
+                resultElement.addEventListener('click', () => copyToClipboard(decoratedName, resultElement));
+                decoratorResults.appendChild(resultElement);
+            });
+        }
+        decoratorInput.addEventListener('input', updateDecorations);
+        
+        // --- Section 3: PUBG Name Logic ---
+        const pubgNameDisplay = document.getElementById('pubg-name-display');
+        const generatePubgBtn = document.getElementById('generate-pubg-btn');
+        const pubgNameList = [
+            "Shadow", "Viper", "Ghost", "Reaper", "Phoenix", "Blaze", "Fury", "Venom", "Wraith", "Storm",
+            "Joker", "Knight", "Hunter", "Titan", "Raptor", "Cobra", "Warden", "Spike", "Rogue", "Slayer",
+            "Psycho", "MadMax", "Deadshot", "Terminator", "Thunder", "Inferno", "Darkside", "Warlord", "Gunner",
+            "Ninja", "Beast", "Devil", "Mortal", "Scout", "Dynamo", "ClutchGod", "Hydra", "Soul"
+        ];
+        const pubgPrefixes = ["Dark", "Mad", "King", "Gen", "iN", "x", "Pro", "Mr", "Lord", "The"];
+        const pubgSuffixes = ["Killer", "YT", "Gaming", "Slayer", "OP", "Jr", "OG", "God", "Plays"];
+
+        function generatePubgNameList() {
+            pubgNameDisplay.innerHTML = '';
+            for (let i = 0; i < 20; i++) {
+                 let name = pubgNameList[Math.floor(Math.random() * pubgNameList.length)];
+                 if (Math.random() > 0.6) {
+                     if (Math.random() > 0.5) {
+                         name = pubgPrefixes[Math.floor(Math.random() * pubgPrefixes.length)] + name;
+                     } else {
+                         name = name + pubgSuffixes[Math.floor(Math.random() * pubgSuffixes.length)];
+                     }
+                 }
+
+                const nameElement = document.createElement('div');
+                nameElement.textContent = name;
+                nameElement.className = 'result-item bg-gray-900 bg-opacity-50 p-4 rounded-lg text-gray-200 border border-gray-700';
+                nameElement.style.animationDelay = `${i * 0.05}s`;
+                nameElement.addEventListener('click', () => copyToClipboard(name, nameElement));
+                pubgNameDisplay.appendChild(nameElement);
+            }
+        }
+        generatePubgBtn.addEventListener('click', generatePubgNameList);
+        
+        // --- Firebase and Visitor Counter Logic ---
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is authenticated, now we can run app logic and Firestore operations.
+                
+                // Initialize the app state
+                showSection('name-generator-section');
+                generateNameList();
+                generatePubgNameList();
+                
+                // Set up the real-time visitor counter listener
+                const counterRef = doc(db, `artifacts/${appId}/public/data/site_stats`, "visitor_counter");
+                onSnapshot(counterRef, (docSnap) => {
+                    const visitCountEl = document.getElementById('visit-count');
+                    if (visitCountEl) {
+                        if (docSnap.exists()) {
+                            visitCountEl.textContent = docSnap.data().count.toLocaleString();
+                        } else {
+                            visitCountEl.textContent = '1'; // Show 1 for the first visitor
+                        }
+                    }
+                });
+
+                // Increment the counter only once per browser session
+                if (!sessionStorage.getItem('session_visited')) {
+                    incrementVisitorCount(counterRef);
+                    sessionStorage.setItem('session_visited', 'true');
+                }
+            }
+        });
+
+        async function incrementVisitorCount(counterRef) {
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const counterDoc = await transaction.get(counterRef);
+                    if (!counterDoc.exists()) {
+                        transaction.set(counterRef, { count: 1, lastUpdated: serverTimestamp() });
+                    } else {
+                        const newCount = counterDoc.data().count + 1;
+                        transaction.update(counterRef, { count: newCount, lastUpdated: serverTimestamp() });
+                    }
+                });
+            } catch (e) {
+                console.error("Visitor count transaction failed: ", e);
+            }
+        }
+
+        // --- Initial Load ---
+        window.onload = async () => {
+             try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Authentication failed:", error);
+            }
+        };
+
+    </script>
+</body>
+</html>
+
