@@ -218,8 +218,8 @@
         });
 
         // --- Section 1: Name Generator Logic ---
-        const firstNames = ["Aria", "Leo", "Zane", "Nova", "Kai", "Luna", "Axel", "Ivy", "Jett", "Maeve", "Orion", "Willow", "Finn", "Aurora", "Jasper", "Hazel", "Silas", "Cora", "Ezra", "Isla"];
-        const lastNames = ["Blackwood", "Stone", "Everhart", "Silverwood", "Thorne", "Nightshade", "Storm", "Fable", "Crest", "Wilder", "Rivers", "Shadowend", "Starfall", "Ironhand", "Moon", "Vance"];
+        const firstNames = ["Mohammed", "Ahmed", "Fatima", "Ali", "Aisha", "Omar", "Mariam", "Khaled", "Zainab", "Youssef", "Noor", "Abdullah", "Laila", "Ibrahim", "Sara", "Hassan", "Yasmin", "Hussein", "Salma", "Tariq"];
+        const lastNames = ["Al-Masri", "Khan", "Hassan", "Al-Sayed", "Ibrahim", "Ahmed", "Ali", "Saleh", "Mahmoud", "Gaber", "Taha", "Ramadan", "Mansour", "Awad", "Khalil", "El-Shenawy"];
         const nameDisplay = document.getElementById('name-display');
         const generateBtn = document.getElementById('generate-btn');
 
@@ -330,12 +330,23 @@
                             visitCountEl.textContent = '1'; // Show 1 for the first visitor
                         }
                     }
+                }, (error) => {
+                    console.error("Visitor counter snapshot error:", error);
+                    const visitCountEl = document.getElementById('visit-count');
+                    if (visitCountEl) {
+                        visitCountEl.textContent = "Unavailable";
+                    }
                 });
 
                 // Increment the counter only once per browser session
                 if (!sessionStorage.getItem('session_visited')) {
                     incrementVisitorCount(counterRef);
                     sessionStorage.setItem('session_visited', 'true');
+                }
+            } else {
+                const visitCountEl = document.getElementById('visit-count');
+                if (visitCountEl) {
+                    visitCountEl.textContent = "Auth Failed";
                 }
             }
         });
@@ -366,6 +377,10 @@
                 }
             } catch (error) {
                 console.error("Authentication failed:", error);
+                const visitCountEl = document.getElementById('visit-count');
+                if (visitCountEl) {
+                    visitCountEl.textContent = "Unavailable";
+                }
             }
         };
 
